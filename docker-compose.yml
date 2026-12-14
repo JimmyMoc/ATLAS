@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: atlas-postgres
+    environment:
+      POSTGRES_DB: atlas
+      POSTGRES_USER: atlas
+      POSTGRES_PASSWORD: atlas_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - atlas_pg:/var/lib/postgresql/data
+
+volumes:
+  atlas_pg:
