@@ -30,4 +30,13 @@ class FlywayMigrationTests {
             Integer.class);
         assertThat(count).isEqualTo(2);
     }
+
+    @Test
+    void authenticationTablesExist() {
+        Integer count = jdbc.queryForObject(
+                "SELECT count(*) FROM information_schema.tables "
+                        + "WHERE table_schema = 'public' AND table_name IN ('app_user', 'refresh_token')",
+                Integer.class);
+        assertThat(count).isEqualTo(2);
+    }
 }
