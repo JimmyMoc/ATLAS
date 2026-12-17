@@ -1,6 +1,6 @@
 # ATLAS
 
-**Administración Transaccional y Local de Actores y Sistemas**
+**Administración y Trazabilidad de los Activos y Servicios**
 
 Plataforma centralizada para la gestión de instituciones, dependencias,
 directorios, usuarios, roles, catálogos y recursos institucionales.
