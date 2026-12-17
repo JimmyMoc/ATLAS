@@ -10,7 +10,6 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -132,42 +131,5 @@ class LoginUseCaseTests {
                 .isInstanceOf(InvalidCredentialsException.class);
         assertThatThrownBy(() -> useCaseAt(NOW).login(command("ana@example.com", null)))
                 .isInstanceOf(InvalidCredentialsException.class);
-    }
-
-    // --- Versiones falsas de los contratos: rápidas y predecibles ---
-
-    private static final class FakePasswordHasher implements PasswordHasher {
-        @Override
-        public String hash(String rawPassword) {
-            return "hashed:" + rawPassword;
-        }
-
-        @Override
-        public boolean matches(String rawPassword, String storedHash) {
-            return storedHash.equals("hashed:" + rawPassword);
-        }
-    }
-
-    private static final class FakeAccessTokenIssuer implements AccessTokenIssuer {
-        @Override
-        public AccessToken issue(UUID userId, List<String> authenticationMethods) {
-            return new AccessToken("jwt-" + userId, NOW.plus(Duration.ofMinutes(15)));
-        }
-    }
-
-    private static final class FakeRefreshTokenCodec implements RefreshTokenCodec {
-        private int counter;
-
-        @Override
-        public GeneratedToken generate() {
-            counter++;
-            String raw = "raw-" + counter;
-            return new GeneratedToken(raw, hash(raw));
-        }
-
-        @Override
-        public String hash(String rawToken) {
-            return "hash-of-" + rawToken;
-        }
     }
 }
