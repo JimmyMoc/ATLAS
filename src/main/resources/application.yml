@@ -25,3 +25,7 @@ atlas:
       issuer: atlas
       audience: atlas-api
       access-token-ttl: 15m
+    auth:
+      max-failed-attempts: 5
+      lock-duration: 15m
+      refresh-token-ttl: 30d
