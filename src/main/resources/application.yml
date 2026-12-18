@@ -29,3 +29,7 @@ atlas:
       max-failed-attempts: 5
       lock-duration: 15m
       refresh-token-ttl: 30d
+
+logging:
+  pattern:
+    correlation: "[%X{correlationId:-}] "

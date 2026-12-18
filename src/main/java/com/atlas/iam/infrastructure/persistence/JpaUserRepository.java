@@ -51,4 +51,9 @@ public class JpaUserRepository implements UserRepository {
 
         return jpa.saveAndFlush(entity).toDomain();
     }
+
+    @Override
+    public boolean hasAny() {
+        return jpa.count() > 0;
+    }
 }

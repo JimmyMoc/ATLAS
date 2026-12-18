@@ -10,18 +10,21 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
+// Ultima agregada
+import org.springframework.http.HttpMethod;
+
 /**
  * Reglas de seguridad HTTP de ATLAS: API sin sesión, denegación por defecto
  * y validación de JWT en cada petición.
  */
-
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity // habilita @PreAuthorize en los casos de uso y controladores
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                            ProblemSecurityHandlers problemHandlers) throws Exception {
         http
                 // Sin sesión: el servidor no recuerda al usuario entre peticiones
                 .sessionManagement(session ->
@@ -36,15 +39,27 @@ public class SecurityConfig {
                 .logout(logout -> logout.disable())
 
                 .authorizeHttpRequests(auth -> auth
-                        // Públicas: login y renovación de token (se crean en el paso 6)
-                        .requestMatchers("/api/v1/auth/**").permitAll()
+                        // Públicas: solo estas tres rutas y solo por POST. Todo lo demás,
+                        // incluido /api/v1/auth/logout-all, exige un token válido.
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/auth/login",
+                                "/api/v1/auth/refresh",
+                                "/api/v1/auth/logout").permitAll()
                         // Para saber si la aplicación está viva
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         // DENEGACIÓN POR DEFECTO: todo lo demás exige token válido
                         .anyRequest().authenticated())
 
+                // Los 401 y 403 salen en formato Problem Details
+                .exceptionHandling(errors -> errors
+                        .authenticationEntryPoint(problemHandlers)
+                        .accessDeniedHandler(problemHandlers))
+
                 // Valida el JWT con el JwtDecoder que definimos en JwtConfig
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .jwt(Customizer.withDefaults())
+                        .authenticationEntryPoint(problemHandlers)
+                        .accessDeniedHandler(problemHandlers));
 
         return http.build();
     }
