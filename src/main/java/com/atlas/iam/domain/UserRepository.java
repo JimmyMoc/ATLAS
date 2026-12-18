@@ -11,4 +11,6 @@ public interface UserRepository {
     Optional<User> findByEmail(String email);
     User save(User user);
 
+    /** ¿Existe al menos un usuario? Se usa para crear el primero. */
+    boolean hasAny();
 }

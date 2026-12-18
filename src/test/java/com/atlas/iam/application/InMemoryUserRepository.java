@@ -30,4 +30,9 @@ class InMemoryUserRepository implements UserRepository {
         store.put(user.id(), user);
         return user;
     }
+
+    @Override
+    public boolean hasAny() {
+        return !store.isEmpty();
+    }
 }
