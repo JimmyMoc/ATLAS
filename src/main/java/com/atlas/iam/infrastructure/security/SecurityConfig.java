@@ -10,6 +10,9 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
+// Ultima agregada
+import org.springframework.http.HttpMethod;
+
 /**
  * Reglas de seguridad HTTP de ATLAS: API sin sesión, denegación por defecto
  * y validación de JWT en cada petición.
@@ -36,8 +39,12 @@ public class SecurityConfig {
                 .logout(logout -> logout.disable())
 
                 .authorizeHttpRequests(auth -> auth
-                        // Públicas: login y renovación de token
-                        .requestMatchers("/api/v1/auth/**").permitAll()
+                        // Públicas: solo estas tres rutas y solo por POST. Todo lo demás,
+                        // incluido /api/v1/auth/logout-all, exige un token válido.
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/auth/login",
+                                "/api/v1/auth/refresh",
+                                "/api/v1/auth/logout").permitAll()
                         // Para saber si la aplicación está viva
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         // DENEGACIÓN POR DEFECTO: todo lo demás exige token válido

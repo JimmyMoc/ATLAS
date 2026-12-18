@@ -6,8 +6,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.atlas.TestcontainersConfiguration;
 import com.atlas.iam.application.AccessTokenIssuer;
+
 import java.util.List;
 import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,6 +17,11 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
+
+// Añadimos estos imports
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import org.springframework.http.MediaType;
 
 /**
  * Prueba de integración de la cadena de seguridad. Todavía no hay controladores,
@@ -58,9 +65,11 @@ class SecurityConfigTests {
 
     @Test
     void authRoutesAreOpenToAnonymousUsers() throws Exception {
-        // Pública: no hay controlador todavía, pero tampoco la bloquea la seguridad
-        mockMvc.perform(get("/api/v1/auth/login"))
-                .andExpect(status().isNotFound());
+        // Pública: sin token no recibe 401. Un cuerpo vacío provoca un 400 de validación.
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
