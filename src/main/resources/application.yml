@@ -16,8 +16,12 @@ spring:
 management:
   endpoints:
     web:
-      exposure:
-        include: health,info
+      # Orígenes (páginas web) autorizados a usar login, refresh y logout
+      allowed-origins: ${ATLAS_ALLOWED_ORIGINS:http://localhost:5173}
+      # Secure: la cookie solo viaja por HTTPS. Safari no guarda cookies Secure
+      # sobre http://localhost: en ese caso exporta ATLAS_COOKIE_SECURE=false
+      # (solo para desarrollo local, nunca en un entorno real)
+      refresh-cookie-secure: ${ATLAS_COOKIE_SECURE:true}
 
 atlas:
   security:

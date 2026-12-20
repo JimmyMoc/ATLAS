@@ -1,9 +1,10 @@
 package com.atlas.iam.infrastructure.web;
 
-// Importamos librerias.
+// Importamos librerias
 import com.atlas.iam.application.InvalidCredentialsException;
 import com.atlas.iam.application.InvalidRefreshTokenException;
 import com.atlas.shared.web.Problems;
+
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
@@ -20,10 +21,15 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * Va ANTES que el manejador global (precedencia más alta): si no, el
  * «cualquier excepción» del global los convertiría en un 500.
  */
-
 @RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class AuthExceptionHandler {
+
+    private final RefreshCookies cookies;
+
+    AuthExceptionHandler(RefreshCookies cookies) {
+        this.cookies = cookies;
+    }
 
     @ExceptionHandler(InvalidCredentialsException.class)
     ResponseEntity<ProblemDetail> invalidCredentials(InvalidCredentialsException ex) {
@@ -34,8 +40,13 @@ public class AuthExceptionHandler {
 
     @ExceptionHandler(InvalidRefreshTokenException.class)
     ResponseEntity<ProblemDetail> invalidRefreshToken(InvalidRefreshTokenException ex) {
-        return unauthorized("Sesión inválida",
+        ProblemDetail problem = Problems.of(HttpStatus.UNAUTHORIZED, "Sesión inválida",
                 "El token de renovación no es válido o ya no está vigente.");
+        // Se borra la cookie: no tiene sentido que el navegador siga enviándola
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .header(HttpHeaders.WWW_AUTHENTICATE, "Bearer")
+                .header(HttpHeaders.SET_COOKIE, cookies.clear().toString())
+                .body(problem);
     }
 
     // Petición sin token, con token inválido o vencido
@@ -44,7 +55,7 @@ public class AuthExceptionHandler {
         return unauthorized("No autenticado", "Se requiere un token de acceso válido.");
     }
 
-    // Autenticado, pero sin permiso para la acción (se usará con los roles)
+    // Autenticado pero sin permiso, o petición desde un origen no permitido
     @ExceptionHandler(AccessDeniedException.class)
     ResponseEntity<ProblemDetail> accessDenied(AccessDeniedException ex) {
         ProblemDetail problem = Problems.of(HttpStatus.FORBIDDEN, "Acceso denegado",
