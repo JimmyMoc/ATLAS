@@ -42,6 +42,7 @@ public class SecurityConfig {
                         // Públicas: solo estas tres rutas y solo por POST. Todo lo demás,
                         // incluido /api/v1/auth/logout-all, exige un token válido.
                         .requestMatchers(HttpMethod.POST,
+                                "/api/v1/auth/register",
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/logout").permitAll()

@@ -16,6 +16,9 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.atlas.iam.application.EmailAlreadyRegisteredException;
+import com.atlas.iam.application.InvalidRegistrationException;
+
 /**
  * Traduce los errores de autenticación y autorización a respuestas HTTP.
  * Va ANTES que el manejador global (precedencia más alta): si no, el
@@ -61,6 +64,22 @@ public class AuthExceptionHandler {
         ProblemDetail problem = Problems.of(HttpStatus.FORBIDDEN, "Acceso denegado",
                 "No tienes permiso para realizar esta acción.");
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(problem);
+    }
+
+    // Registro con un correo que ya tiene cuenta. Mensaje genérico a propósito.
+    @ExceptionHandler(EmailAlreadyRegisteredException.class)
+    ResponseEntity<ProblemDetail> emailAlreadyRegistered(EmailAlreadyRegisteredException ex) {
+        ProblemDetail problem = Problems.of(HttpStatus.CONFLICT,
+                "No se pudo crear la cuenta", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+    }
+
+    // Datos de registro inválidos que pasaron la validación de la API
+    @ExceptionHandler(InvalidRegistrationException.class)
+    ResponseEntity<ProblemDetail> invalidRegistration(InvalidRegistrationException ex) {
+        ProblemDetail problem = Problems.of(HttpStatus.BAD_REQUEST,
+                "Solicitud inválida", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(problem);
     }
 
     private ResponseEntity<ProblemDetail> unauthorized(String title, String detail) {
