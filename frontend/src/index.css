@@ -134,3 +134,34 @@ form button {
 .loading {
   color: var(--muted);
 }
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.tabs button {
+  flex: 1;
+  margin-top: 0;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+}
+
+.tabs button[aria-pressed='true'] {
+  color: var(--accent-text);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.error ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}

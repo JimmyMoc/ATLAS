@@ -56,14 +56,30 @@ function post(path: string, body?: unknown): Promise<Response> {
 }
 
 /** Inicia sesión. Lanza ApiError si las credenciales no son válidas. */
-export async function login(email: string, password: string): Promise<void> {
-  const response = await post('/api/v1/auth/login', { email, password })
+async function authenticate(
+  path: string,
+  credentials: { email: string; password: string },
+): Promise<void> {
+  const response = await post(path, credentials)
   if (!response.ok) {
     throw await toApiError(response)
   }
   const data = (await response.json()) as TokenResponse
   accessToken = data.accessToken
   setStatus('authenticated')
+}
+
+/** Inicia sesión. Lanza ApiError si las credenciales no son válidas. */
+export function login(email: string, password: string): Promise<void> {
+  return authenticate('/api/v1/auth/login', { email, password })
+}
+
+/**
+ * Crea una cuenta nueva y abre la sesión. Lanza ApiError si los datos no son
+ * válidos o si el correo ya está registrado.
+ */
+export function register(email: string, password: string): Promise<void> {
+  return authenticate('/api/v1/auth/register', { email, password })
 }
 
 async function doRefresh(): Promise<boolean> {

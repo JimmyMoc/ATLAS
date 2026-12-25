@@ -1,8 +1,8 @@
 // Importamos librerias
 
 import { useSessionStatus } from './auth/useSessionStatus'
+import AuthPage from './pages/AuthPage'
 import DashboardPage from './pages/DashboardPage'
-import LoginPage from './pages/LoginPage'
 
 export default function App() {
   const status = useSessionStatus()
@@ -16,5 +16,5 @@ export default function App() {
     )
   }
 
-  return status === 'authenticated' ? <DashboardPage /> : <LoginPage />
+  return status === 'authenticated' ? <DashboardPage /> : <AuthPage />
 }
